@@ -7,6 +7,19 @@ project.lock.json
 .DS_Store
 *.pyc
 nupkg/
+*.nupkg
+
+# Test results (dotnet test / coverage)
+TestResults/
+*.trx
+[Cc]overage/
+
+# Serilog file sink output (раздел 6 спеки — логи в файл)
+logs/
+*.log
+
+# Docker local overrides
+docker-compose.override.yml
 
 # Visual Studio Code
 .vscode/*
@@ -14,6 +27,7 @@ nupkg/
 
 # Rider
 .idea/
+*.DotSettings.user
 
 # Visual Studio
 .vs/
@@ -45,8 +59,3 @@ bld/
 msbuild.log
 msbuild.err
 msbuild.wrn
-
-# Node.js build artifacts
-node_modules/
-package-lock.json
-package.json
