@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using StockSentry.Infrastructure.Persistence;
+using Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +12,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateAsyncScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<StockSentryDbContext>();
+    await StockSentryDbContextSeed.SeedAsync(context);
+}
 
 if (app.Environment.IsDevelopment())
 {

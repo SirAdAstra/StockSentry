@@ -60,7 +60,7 @@ Splitting `AlertWorker` into its own process is a deliberate choice — it demon
 - [x] Project & solution structure
 - [x] Docker Compose skeleton (PostgreSQL + Kafka, KRaft mode)
 - [x] Database connection & first migration
-- [ ] Domain entities & DbContext configuration
+- [x] Domain entities & DbContext configuration
 - [ ] Core CRUD API (products, categories, suppliers, warehouses)
 - [ ] Stock movement logic & threshold checks
 - [ ] Kafka producer/consumer & alert persistence

@@ -95,10 +95,10 @@ StockSentry/
 - [x] Пустой `Program.cs` в Api, подключение к БД, `dotnet ef` установлен, первая миграция (пустая) проходит
 
 ### Этап 1 — Домен и БД (6–10 ч)
-- [ ] Сущности из раздела 3 в `Domain`
-- [ ] `DbContext` + конфигурации сущностей (Fluent API) в `Infrastructure`
-- [ ] Миграции, накатываются на Postgres из docker-compose
-- [ ] Seed-скрипт с тестовыми данными (пара категорий, поставщиков, складов, товаров)
+- [x] Сущности из раздела 3 в `Domain`
+- [x] `DbContext` + конфигурации сущностей (Fluent API) в `Infrastructure`
+- [x] Миграции, накатываются на Postgres из docker-compose
+- [x] Seed-скрипт с тестовыми данными (пара категорий, поставщиков, складов, товаров)
 
 ### Этап 2 — Базовый CRUD API (10–14 ч)
 - [ ] Controllers + DTO для Category/Supplier/Warehouse/Product (без авторизации пока)
