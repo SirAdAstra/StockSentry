@@ -15,13 +15,19 @@ The core idea: every stock movement (in/out/adjustment) recalculates the current
 
 ## Tech Stack
 
+**In use now**
+
 - **.NET 10**, ASP.NET Core Web API (controller-based)
-- **EF Core** + **PostgreSQL**
-- **Apache Kafka** (KRaft mode, no Zookeeper) — producer in the API, consumer in a separate worker project
+- **EF Core** + **PostgreSQL** (Fluent API configuration, migrations, seed data)
+- **Swagger UI** (Swashbuckle)
+- **Docker Compose** for the local infrastructure: PostgreSQL, Kafka (KRaft mode, no Zookeeper), pgAdmin, Kafka UI
+
+**Planned**
+
+- **Apache Kafka** producer in the API and consumer in a separate worker project
 - **JWT** authentication with role-based authorization (Admin / Manager / Viewer)
 - **FluentValidation**, **Serilog**
 - **xUnit** (unit + integration tests)
-- **Docker Compose** for local orchestration (API, Worker, PostgreSQL, Kafka, pgAdmin, Kafka UI)
 - **GitHub Actions** for CI (build + tests on every push)
 
 ## Architecture
@@ -31,18 +37,30 @@ The solution follows a layered architecture, with an intentionally separate cons
 ```
 StockSentry/
 ├── src/
-│   ├── Api/               # Controllers, middleware, Program.cs
-│   ├── Application/       # DTOs, service interfaces, validation
-│   ├── Domain/             # Entities, enums, business rules
-│   ├── Infrastructure/    # DbContext, repositories, Kafka producer
-│   └── AlertWorker/       # Standalone Kafka consumer worker
-├── tests/
-│   ├── UnitTests/
-│   └── IntegrationTests/
+│   ├── Api/               # Controllers, Program.cs
+│   ├── Application/       # DTOs, service interfaces
+│   ├── Domain/            # Entities, enums
+│   ├── Infrastructure/    # DbContext, migrations, service implementations
+│   └── AlertWorker/       # Standalone Kafka consumer worker (planned)
+├── tests/                 # Unit and integration tests (planned)
 └── docker-compose.yml
 ```
 
+Controllers depend only on the interfaces from `Application`. The implementations live in `Infrastructure` and use EF Core, so the HTTP layer knows nothing about the database.
+
 Splitting `AlertWorker` into its own process is a deliberate choice — it demonstrates designing a decoupled service rather than handling everything inline in the API.
+
+## API
+
+| Method | Endpoint | Responses |
+|---|---|---|
+| `GET` | `/api/categories` | 200 |
+| `GET` | `/api/categories/{id}` | 200, 404 |
+| `POST` | `/api/categories` | 201, 400 |
+| `PUT` | `/api/categories/{id}` | 204, 400, 404 |
+| `DELETE` | `/api/categories/{id}` | 204, 404, 409 if the category still has products |
+
+Suppliers, warehouses and products are next. Sample requests are in [`src/Api/Api.http`](src/Api/Api.http).
 
 ## Planned Features
 
@@ -51,32 +69,57 @@ Splitting `AlertWorker` into its own process is a deliberate choice — it demon
 - **Automatic low-stock alerts**: threshold-based, event-driven via Kafka, with manual resolution
 - **Role-based access control**: Admin / Manager / Viewer via JWT
 - **Filtering & pagination** on all list endpoints
-- **Swagger UI** for interactive API exploration
 - **Centralized error handling**, request validation, and structured logging
-- **Dockerized** local dev environment with admin tooling (pgAdmin, Kafka UI)
+- **Full Docker setup**: the API and the worker start together with the infrastructure
 
 ## Roadmap
 
 - [x] Project & solution structure
 - [x] Docker Compose skeleton (PostgreSQL + Kafka, KRaft mode)
 - [x] Database connection & first migration
-- [x] Domain entities & DbContext configuration
-- [ ] Core CRUD API (products, categories, suppliers, warehouses)
+- [x] Domain entities, DbContext configuration & seed data
+- [ ] Core CRUD API — in progress: categories are implemented; suppliers, warehouses and products are next
 - [ ] Stock movement logic & threshold checks
 - [ ] Kafka producer/consumer & alert persistence
 - [ ] JWT authentication & role-based authorization
 - [ ] Cross-cutting concerns (error handling, validation, logging)
 - [ ] Test coverage (unit + integration)
-- [ ] Full Docker setup & seed data
+- [ ] Full Docker setup & demo data
 - [ ] CI pipeline & documentation polish
 
 ## Running Locally
 
-```bash
-docker compose up -d
-```
+You need the .NET 10 SDK, Docker, and the EF Core tools (`dotnet tool install --global dotnet-ef`).
 
-Then apply migrations and run the API — detailed setup instructions will be added once the project reaches a runnable state.
+1. Create a `.env` file next to `docker-compose.yml`:
+
+   ```env
+   POSTGRES_PASSWORD=your_password
+   PGADMIN_EMAIL=you@example.com
+   PGADMIN_PASSWORD=your_pgadmin_password
+   ```
+
+2. Create `src/Api/appsettings.Development.json` with the same database password:
+
+   ```json
+   {
+     "ConnectionStrings": {
+       "DefaultConnection": "Host=localhost;Port=5432;Database=stocksentry;Username=stocksentry;Password=your_password"
+     }
+   }
+   ```
+
+3. Start the infrastructure, apply the migrations and run the API:
+
+   ```bash
+   docker compose up -d
+   dotnet ef database update --project src/Infrastructure --startup-project src/Api
+   dotnet run --project src/Api
+   ```
+
+The API adds seed data on the first start. Swagger UI is at `http://localhost:5139/swagger`, pgAdmin at `http://localhost:5050`, Kafka UI at `http://localhost:8080`.
+
+Both files with passwords are in `.gitignore`.
 
 ---
 

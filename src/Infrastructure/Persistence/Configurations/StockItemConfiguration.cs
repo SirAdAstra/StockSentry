@@ -10,6 +10,8 @@ public class StockItemConfiguration : IEntityTypeConfiguration<StockItem>
     {
         builder.HasKey(i => i.Id);
 
+        builder.HasIndex(i => new { i.ProductId, i.WarehouseId }).IsUnique();
+
         builder.HasOne(i => i.Product)
             .WithMany(p => p.StockItems)
             .HasForeignKey(i => i.ProductId)

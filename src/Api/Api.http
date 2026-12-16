@@ -1,6 +1,34 @@
 @Api_HostAddress = http://localhost:5139
 
-GET {{Api_HostAddress}}/weatherforecast/
+GET {{Api_HostAddress}}/swagger/v1/swagger.json
 Accept: application/json
 
-###
+### 200
+GET {{Api_HostAddress}}/api/categories
+
+### 404
+GET {{Api_HostAddress}}/api/categories/999
+
+### 201
+POST {{Api_HostAddress}}/api/categories
+Content-Type: application/json
+
+{ "name": "Kitchen" }
+
+### 400
+POST {{Api_HostAddress}}/api/categories
+Content-Type: application/json
+
+{}
+
+### 204
+PUT {{Api_HostAddress}}/api/categories/4
+Content-Type: application/json
+
+{ "name": "Kitchen and Dining" }
+
+### 204
+DELETE {{Api_HostAddress}}/api/categories/4
+
+### 409
+DELETE {{Api_HostAddress}}/api/categories/1
