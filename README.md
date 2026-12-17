@@ -52,15 +52,25 @@ Splitting `AlertWorker` into its own process is a deliberate choice — it demon
 
 ## API
 
+Categories, suppliers and warehouses have the same set of endpoints:
+
 | Method | Endpoint | Responses |
 |---|---|---|
-| `GET` | `/api/categories` | 200 |
-| `GET` | `/api/categories/{id}` | 200, 404 |
-| `POST` | `/api/categories` | 201, 400 |
-| `PUT` | `/api/categories/{id}` | 204, 400, 404 |
-| `DELETE` | `/api/categories/{id}` | 204, 404, 409 if the category still has products |
+| `GET` | `/api/{resource}` | 200 |
+| `GET` | `/api/{resource}/{id}` | 200, 404 |
+| `POST` | `/api/{resource}` | 201, 400 |
+| `PUT` | `/api/{resource}/{id}` | 204, 400, 404 |
+| `DELETE` | `/api/{resource}/{id}` | 204, 404, 409 |
 
-Suppliers, warehouses and products are next. Sample requests are in [`src/Api/Api.http`](src/Api/Api.http).
+`DELETE` returns 409 when other records still use the item:
+
+| Resource | Fields | 409 when it still has |
+|---|---|---|
+| `categories` | `name` | products |
+| `suppliers` | `name`, `contactEmail`, `phone` | products |
+| `warehouses` | `name`, `location` | stock items or low-stock alerts |
+
+Products are next. Sample requests are in [`src/Api/Api.http`](src/Api/Api.http).
 
 ## Planned Features
 
@@ -78,7 +88,7 @@ Suppliers, warehouses and products are next. Sample requests are in [`src/Api/Ap
 - [x] Docker Compose skeleton (PostgreSQL + Kafka, KRaft mode)
 - [x] Database connection & first migration
 - [x] Domain entities, DbContext configuration & seed data
-- [ ] Core CRUD API — in progress: categories are implemented; suppliers, warehouses and products are next
+- [ ] Core CRUD API — in progress: categories, suppliers and warehouses are implemented; products are next
 - [ ] Stock movement logic & threshold checks
 - [ ] Kafka producer/consumer & alert persistence
 - [ ] JWT authentication & role-based authorization

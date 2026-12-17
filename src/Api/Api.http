@@ -1,34 +1,120 @@
 @Api_HostAddress = http://localhost:5139
 
+# PUT and DELETE take the id from the last POST response, so send POST first.
+
+### Swagger document: 200
 GET {{Api_HostAddress}}/swagger/v1/swagger.json
 Accept: application/json
 
-### 200
+### ---------- Categories ----------
+
+### List: 200
 GET {{Api_HostAddress}}/api/categories
 
-### 404
+### Unknown id: 404
 GET {{Api_HostAddress}}/api/categories/999
 
-### 201
+### Create: 201
+# @name createCategory
 POST {{Api_HostAddress}}/api/categories
 Content-Type: application/json
 
 { "name": "Kitchen" }
 
-### 400
+### Missing name: 400
 POST {{Api_HostAddress}}/api/categories
 Content-Type: application/json
 
 {}
 
-### 204
-PUT {{Api_HostAddress}}/api/categories/4
+### Update: 204
+PUT {{Api_HostAddress}}/api/categories/{{createCategory.response.body.$.id}}
 Content-Type: application/json
 
 { "name": "Kitchen and Dining" }
 
-### 204
-DELETE {{Api_HostAddress}}/api/categories/4
+### Delete: 204, second time 404
+DELETE {{Api_HostAddress}}/api/categories/{{createCategory.response.body.$.id}}
 
-### 409
+### Category with products: 409
 DELETE {{Api_HostAddress}}/api/categories/1
+
+### ---------- Suppliers ----------
+
+### List: 200
+GET {{Api_HostAddress}}/api/suppliers
+
+### Unknown id: 404
+GET {{Api_HostAddress}}/api/suppliers/999
+
+### Create: 201
+# @name createSupplier
+POST {{Api_HostAddress}}/api/suppliers
+Content-Type: application/json
+
+{
+  "name": "Roberto",
+  "contactEmail": "roberto@example.com",
+  "phone": "+37360000001"
+}
+
+### Missing contactEmail and phone: 400
+POST {{Api_HostAddress}}/api/suppliers
+Content-Type: application/json
+
+{ "name": "Roberto" }
+
+### Update, all fields are required: 204
+PUT {{Api_HostAddress}}/api/suppliers/{{createSupplier.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Roberto and Vitalya",
+  "contactEmail": "team@example.com",
+  "phone": "+37360000002"
+}
+
+### Delete: 204, second time 404
+DELETE {{Api_HostAddress}}/api/suppliers/{{createSupplier.response.body.$.id}}
+
+### Supplier with products: 409
+DELETE {{Api_HostAddress}}/api/suppliers/1
+
+### ---------- Warehouses ----------
+
+### List: 200
+GET {{Api_HostAddress}}/api/warehouses
+
+### Unknown id: 404
+GET {{Api_HostAddress}}/api/warehouses/999
+
+### Create: 201
+# @name createWarehouse
+POST {{Api_HostAddress}}/api/warehouses
+Content-Type: application/json
+
+{
+  "name": "New Warehouse",
+  "location": "London"
+}
+
+### Missing location: 400
+POST {{Api_HostAddress}}/api/warehouses
+Content-Type: application/json
+
+{ "name": "New Warehouse" }
+
+### Update, all fields are required: 204
+PUT {{Api_HostAddress}}/api/warehouses/{{createWarehouse.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Another Warehouse",
+  "location": "Tokio"
+}
+
+### Delete: 204, second time 404
+DELETE {{Api_HostAddress}}/api/warehouses/{{createWarehouse.response.body.$.id}}
+
+### Warehouse with dependents: 409
+DELETE {{Api_HostAddress}}/api/warehouses/1

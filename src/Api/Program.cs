@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Persistence;
 using Application.Categories;
+using Application.Suppliers;
+using Application.Warehouses;
 using Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +13,8 @@ builder.Services.AddDbContext<StockSentryDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ISupplierService, SupplierService>();
+builder.Services.AddScoped<IWarehouseService, WarehouseService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
